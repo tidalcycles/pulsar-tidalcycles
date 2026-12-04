@@ -57,7 +57,7 @@ describe('repl send afterSend', () => {
   });
 
   it('should wipe highlight state on hush and re-arm once', () => {
-    repl.tidalSendExpression('hush', { start: { row: 0 } });
+    repl.hush();
 
     expect(highlighter.onHush).toHaveBeenCalledTimes(1);
     expect(highlighter.afterSend.calls.count()).toEqual(1);

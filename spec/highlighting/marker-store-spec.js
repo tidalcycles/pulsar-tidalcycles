@@ -87,6 +87,16 @@ describe('MarkerStore', () => {
       markerStore.cleanUpMarkers();
       expect(markerStore.get(1, 8)).toBeUndefined();
     });
+
+    it('should not remove markers of another buffer sharing the same row', () => {
+      markerStore.createMarkers([range(8, 17, 's', 1)], 0, 1);
+      const otherEditor = makeEditor('editor-2', 'buffer-2', ['d1 $ s "bd"']);
+      editors.setEditor(otherEditor);
+
+      markerStore.cleanRowRange(0, 0);
+
+      expect(markerStore.get(1, 8)).toBeDefined();
+    });
   });
 
   describe('wipeAll', () => {
