@@ -101,11 +101,16 @@ describe('EventHighlighter', () => {
   describe('attachGhci', () => {
     it('should script playstate.hs and neutralize the prompt', () => {
       const ghci = { writeLine: jasmine.createSpy('writeLine') };
-      const playstatePath = require('path').join(__dirname, '..', '..', 'lib', 'tidal', 'playstate.hs');
+      // GHCi rejects backslash paths in a quoted :script on Windows; the scripted path must use forward slashes.
+      const playstatePath = require('path').join(__dirname, '..', '..', 'lib', 'tidal', 'playstate.hs').replace(/\\/g, '/');
 
       facade.attachGhci(ghci);
 
       expect(ghci.writeLine).toHaveBeenCalledWith(`:{\n:script "${playstatePath}"\n:}`);
+      const scriptedPath = ghci.writeLine.calls
+        .allArgs().map(args => args[0])
+        .find(cmd => cmd.includes(':script'));
+      expect(scriptedPath.includes('\\')).toBe(false);
       expect(ghci.writeLine).toHaveBeenCalledWith(':set prompt ""');
       expect(ghci.writeLine).toHaveBeenCalledWith(':set prompt-cont ""');
       expect(facade.playstateProcessor).not.toBeNull();
